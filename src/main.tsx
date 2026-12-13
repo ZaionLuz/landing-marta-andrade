@@ -1,23 +1,238 @@
-import React,{useEffect,useRef,useState} from 'react';import{createRoot}from'react-dom/client';import{ArrowUpRight,ArrowDown,Menu,X,MapPin,Phone,Heart,ShieldCheck,MessagesSquare,Sparkles,Smile,Layers,Plus,Clock,MessageCircle,Sun,Gem}from'lucide-react';import{clinic as c,treatments}from'./clinic';import './style.css';
-const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.mapsAddress);
-const wa=c.whatsappConfirmed&&c.whatsapp?'https://wa.me/'+c.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent('Olá! Gostaria de informações para agendar uma avaliação.'):'';
-function Brand({large=false}:{large?:boolean}){return c.logo?<img className={large?'logo large':'logo'} src={c.logo} alt={c.businessName}/>:<div className={large?'wordmark large':'wordmark'}><span>{c.name}</span><small>{c.profession}</small></div>}
-function Phones({light=false}:{light?:boolean}){return <div className={'phones'+(light?' light':'')}><a href={'tel:'+c.phone}><Phone size={16}/><span><small>Consultório</small>{c.phoneDisplay}</span></a><a href={'tel:'+c.phone2}><Phone size={16}/><span><small>{c.phone2Label}</small>{c.phone2Display}</span></a></div>}
-function App(){const[menu,setMenu]=useState(false);const[scrolled,setScrolled]=useState(false);const modal=useRef<HTMLDialogElement>(null);
-useEffect(()=>{const onScroll=()=>setScrolled(window.scrollY>30);onScroll();window.addEventListener('scroll',onScroll,{passive:true});const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));document.documentElement.classList.add('enhanced');return()=>{window.removeEventListener('scroll',onScroll);observer.disconnect()}},[]);
-useEffect(()=>{if(c.logo){const icon=document.createElement('link');icon.rel='icon';icon.href=c.logo;document.head.append(icon);const og=document.createElement('meta');og.setAttribute('property','og:image');og.content=c.canonical?new URL(c.logo,c.canonical).href:c.logo;document.head.append(og);return()=>{icon.remove();og.remove()}}},[]);
-useEffect(()=>{if(!c.canonical)return;const link=document.createElement('link');link.rel='canonical';link.href=c.canonical;document.head.append(link);const data=document.createElement('script');data.type='application/ld+json';data.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Dentist',name:c.businessName,url:c.canonical,address:{'@type':'PostalAddress',streetAddress:c.address,addressLocality:'Aracati',addressRegion:'CE',addressCountry:'BR'},...(c.phoneConfirmed?{telephone:[c.phone,c.phone2]}:{})});document.head.append(data);return()=>{link.remove();data.remove()}},[]);
-const contact=(label='Agendar atendimento',light=false)=>wa?<a className={'btn '+(light?'light':'')} href={wa} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={18}/></a>:<button className={'btn '+(light?'light':'')} onClick={()=>modal.current?.showModal()}>{label}<ArrowUpRight size={18}/></button>;
-const links=[['Início','inicio'],['Sobre','sobre'],['Tratamentos','tratamentos'],['Localização','localizacao'],['Contato','contato']];
-return <><a className="skip" href="#conteudo">Pular para o conteúdo</a><header className={scrolled?'scrolled':''}><div className="nav shell"><a href="#inicio" aria-label="Voltar ao início"><Brand/></a><nav className={menu?'open':''} id="navigation" aria-label="Navegação principal" onKeyDown={e=>{if(e.key==='Escape')setMenu(false)}}>{links.map(([label,id])=><a key={id} href={'#'+id} onClick={()=>setMenu(false)}>{label}</a>)}</nav><div className="desktop-cta">{contact()}</div><button className="menu" aria-label={menu?'Fechar menu':'Abrir menu'} aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></header>
-<main id="conteudo"><section className="hero" id="inicio"><div className="shell hero-grid"><div className="hero-copy"><p className="eyebrow">ODONTOLOGIA EM ARACATI • CE</p><h1>Cuidar do seu sorriso é valorizar <em>o que há de mais especial em você.</em></h1><p className="lead">Atendimento odontológico com atenção, delicadeza e cuidado em cada etapa, em Aracati – CE.</p><div className="hero-actions">{contact('Agendar atendimento',true)}<a className="text-link" href="#tratamentos">Conhecer os tratamentos <ArrowDown size={16}/></a></div><p className="hero-note"><MapPin size={14}/> Rua Rui Barbosa, 395 · Aterro</p></div><div className="brand-art" aria-label="Composição gráfica inspirada nas curvas e cores da identidade visual"><div className="orbit one"/><div className="orbit two"/><div className="brand-center"><Brand large/><span className="art-line"/><p>Delicadeza no acolhimento.<br/>Atenção em cada cuidado.</p></div><span className="art-caption">SAÚDE BUCAL · CUIDADO INDIVIDUAL</span></div></div><div className="hero-bottom shell"><span><Heart size={17}/> Atendimento atencioso</span><span><MessagesSquare size={17}/> Orientação ao paciente</span><span><MapPin size={17}/> Aracati, Ceará</span></div></section>
-<section id="sobre" className="section shell reveal about"><div><p className="eyebrow">01 / O CONSULTÓRIO</p><h2>Um espaço dedicado<br/>ao cuidado com <em>seu sorriso.</em></h2></div><div className="about-copy"><p>A saúde bucal faz parte do seu bem-estar. No consultório da Dra. Maria Marta Andrade, o cuidado começa com atenção às suas necessidades e orientação para cada etapa do atendimento.</p><p>Uma relação de confiança se constrói com escuta, clareza e respeito. Para que você possa conhecer as possibilidades de cuidado e conversar sobre suas dúvidas com tranquilidade.</p><span className="signature">{c.name}</span><small>{c.profession}</small>{c.cro&&<p className="cro">{c.cro}</p>}</div></section>
-<section id="tratamentos" className="treatment-section section"><div className="shell"><div className="section-heading reveal"><div><p className="eyebrow">02 / TRATAMENTOS</p><h2>Cuidado para diferentes<br/><em>necessidades do sorriso.</em></h2></div><p>Conheça os procedimentos oferecidos.<br/>A indicação de cada tratamento é feita após avaliação individual.</p></div><div className="cards">{treatments.map(([title,desc],i)=>{const Icon=[ShieldCheck,Sparkles,Smile,Layers,Gem,Sun][i];return <article className="card reveal" key={title}><div className="card-top"><Icon strokeWidth={1.3}/><span>0{i+1}</span></div><h3>{title}</h3><p>{desc}</p><a className="card-link" href={wa?'https://wa.me/'+c.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent('Olá! Gostaria de informações sobre '+title.toLowerCase()+'.'):'#contato'} target={wa?'_blank':undefined} rel="noopener noreferrer" aria-label={'Solicitar informações sobre '+title}>Solicitar informações <ArrowUpRight size={17}/></a></article>})}</div></div></section>
-<section className="section shell reveal"><p className="eyebrow">03 / NOSSO JEITO DE CUIDAR</p><h2>Seu sorriso merece atenção<br/><em>em cada detalhe.</em></h2><div className="principles">{[{Icon:MessagesSquare,title:'Escuta e orientação',text:'Um espaço para conversar sobre suas necessidades e compreender as opções de cuidado.'},{Icon:Heart,title:'Atendimento individualizado',text:'Cada pessoa tem uma história. A avaliação considera as particularidades da sua saúde bucal.'},{Icon:ShieldCheck,title:'Conforto e segurança',text:'Atenção ao seu bem-estar e orientações para uma experiência de cuidado mais tranquila.'}].map(({Icon,title,text})=><article key={title}><Icon size={28} strokeWidth={1.2}/><h3>{title}</h3><p>{text}</p></article>)}</div></section>
-<section id="contato" className="contact-band reveal"><div className="shell contact-inner"><div><p className="eyebrow">UM PRIMEIRO PASSO PARA O SEU CUIDADO</p><h2>Vamos cuidar<br/><em>do seu sorriso?</em></h2><p>Entre em contato para obter informações sobre os atendimentos e agendar sua avaliação.</p></div><div>{contact('Entrar em contato',true)}<p className="contact-caption">{wa?'Converse diretamente pelo WhatsApp.':'Consulte as informações de contato.'}</p></div></div></section>
-<section id="localizacao" className="section shell location reveal"><div><p className="eyebrow">04 / PERTO DE VOCÊ</p><h2>Seu cuidado tem<br/><em>endereço em Aracati.</em></h2><p className="location-name">{c.businessName}</p><p>{c.address}<br/>{c.city}</p><p className="with-icon"><Clock size={17}/>{c.days}</p><Phones/><a href={maps} className="btn" target="_blank" rel="noopener noreferrer">Como chegar <ArrowUpRight size={18}/></a></div><div className="address-art"><MapPin size={36} strokeWidth={1}/><p>ARACATI</p><strong>Rua Rui Barbosa</strong><span>395</span><p>ATERRO · CEARÁ</p><a href={maps} target="_blank" rel="noopener noreferrer">Ver endereço no Google Maps <ArrowUpRight size={16}/></a></div></section>
-<section className="section faq-section"><div className="shell faq-layout reveal"><div><p className="eyebrow">05 / DÚVIDAS FREQUENTES</p><h2>Informação que<br/><em>traz tranquilidade.</em></h2></div><div>{[['Como posso entrar em contato para agendar?',wa?'Use o botão de agendamento para abrir uma conversa no WhatsApp.':'Acesse “Entrar em contato” para consultar o telefone de referência, que ainda precisa de confirmação. O WhatsApp não está configurado.'],['Quais tratamentos são oferecidos?',treatments.map(t=>t[0]).join(', ')+'.'],['Onde fica localizado o consultório?',c.address+', '+c.city+'. Use “Como chegar” para abrir o endereço no Google Maps.'],['Em quais dias há atendimento?',c.days+'. Entre em contato para consultar os horários disponíveis.'],['Como saber qual tratamento é indicado para mim?','A indicação depende de uma avaliação odontológica individual. Na consulta, converse sobre sua saúde bucal e as possibilidades de tratamento.']].map(([q,a])=><details key={q}><summary>{q}<Plus size={18}/></summary><p>{a}</p></details>)}</div></div></section></main>
-<footer><div className="shell footer-grid"><div><Brand/>{c.cro&&<p>{c.cro}</p>}<p>Atenção e delicadeza em cada cuidado.</p></div><div><h3>Encontre o consultório</h3><p>{c.address}<br/>{c.city}<br/>{c.days}</p><Phones light/>{wa?<a className="footer-contact" href={wa} target="_blank" rel="noopener noreferrer">Conversar pelo WhatsApp ↗</a>:<button className="footer-contact" onClick={()=>modal.current?.showModal()}>Informações de contato ↗</button>}</div><div><h3>Explore</h3>{links.slice(1).map(([l,id])=><a key={id} href={'#'+id}>{l}</a>)}</div></div><div className="shell footer-bottom"><span>© {new Date().getFullYear()} {c.name}</span><span>{c.developerCredit}</span></div></footer>
-{wa&&<a className="floating" href={wa} aria-label="Conversar pelo WhatsApp" target="_blank" rel="noopener noreferrer"><MessageCircle/></a>}
-<dialog ref={modal} onClick={e=>{if(e.target===modal.current){const r=modal.current.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.current.close()}}}><button className="dialog-close" aria-label="Fechar" onClick={()=>modal.current?.close()}><X/></button><p className="eyebrow">CONTATO DO CONSULTÓRIO</p><h2>Vamos conversar?</h2><Phones/>{wa?<a className="btn" href={wa} target="_blank" rel="noopener noreferrer">Abrir WhatsApp <ArrowUpRight/></a>:<><p>{c.phoneConfirmed?'Ligue para consultar os atendimentos e a disponibilidade.':'O telefone abaixo é uma referência provisória, pendente de confirmação pelo consultório. Não há WhatsApp confirmado.'}</p><a className="btn" href={'tel:'+c.phone}><Phone size={18}/>{c.phoneDisplay}</a><p className="fine">{c.phoneConfirmed?'Ligação telefônica.':'Ao continuar, seu aparelho tentará ligar para esse número provisório.'}</p></>}</dialog></>}
-createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
+import React, { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ArrowUpRight, Menu, X, MapPin, Phone, Clock, MessageCircle, Plus } from 'lucide-react';
+import { clinic as c, treatments } from './clinic';
+import './style.css';
+
+const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.mapsAddress);
+const waNumber = c.whatsappConfirmed && c.whatsapp ? c.whatsapp.replace(/\D/g, '') : '';
+const waLink = (msg: string) => (waNumber ? 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(msg) : '');
+const wa = waLink('Olá! Gostaria de agendar uma avaliação.');
+
+const links: [string, string][] = [
+  ['Tratamentos', 'tratamentos'],
+  ['Atendimento', 'atendimento'],
+  ['Consultório', 'consultorio'],
+  ['Localização', 'localizacao'],
+  ['Dúvidas', 'duvidas'],
+];
+
+const steps = [
+  ['Entre em contato', 'Mande uma mensagem pelo WhatsApp ou ligue para o consultório e combine o melhor dia para a sua avaliação.'],
+  ['Avaliação individual', 'Na primeira consulta, a Dra. Maria Marta examina sua saúde bucal e ouve o que você espera do tratamento.'],
+  ['Plano de cuidado', 'Você recebe a indicação do tratamento adequado ao seu caso, com cada etapa explicada antes de começar.'],
+];
+
+const faq: [string, string][] = [
+  ['Como agendo uma consulta?', wa ? 'Pelo botão “Agendar pelo WhatsApp” ou ligando para um dos telefones do consultório.' : 'Ligando para um dos telefones do consultório.'],
+  ['Em quais dias há atendimento?', c.days + '. Entre em contato para saber os horários disponíveis.'],
+  ['Onde fica o consultório?', c.address + ', ' + c.city + '. O link “Como chegar” abre o endereço no Google Maps.'],
+  ['Quais tratamentos são oferecidos?', treatments.map((t) => t[0]).join(', ') + '.'],
+  ['Como sei qual tratamento é indicado para mim?', 'A indicação depende de uma avaliação odontológica individual. Na consulta, você conversa sobre sua saúde bucal e as opções de tratamento.'],
+];
+
+function Phones() {
+  return (
+    <ul className="phones">
+      <li><a href={'tel:' + c.phone}><Phone size={15} aria-hidden /> {c.phoneDisplay}</a> <span>Consultório</span></li>
+      <li><a href={'tel:' + c.phone2}><Phone size={15} aria-hidden /> {c.phone2Display}</a> <span>{c.phone2Label}</span></li>
+    </ul>
+  );
+}
+
+function App() {
+  const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const modal = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!c.logo) return;
+    const icon = document.createElement('link');
+    icon.rel = 'icon';
+    icon.href = c.logo;
+    document.head.append(icon);
+    return () => icon.remove();
+  }, []);
+
+  useEffect(() => {
+    if (!c.canonical) return;
+    const link = document.createElement('link');
+    link.rel = 'canonical';
+    link.href = c.canonical;
+    const data = document.createElement('script');
+    data.type = 'application/ld+json';
+    data.textContent = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Dentist', name: c.businessName, url: c.canonical,
+      address: { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: 'Aracati', addressRegion: 'CE', addressCountry: 'BR' },
+      ...(c.phoneConfirmed ? { telephone: [c.phone, c.phone2] } : {}),
+    });
+    document.head.append(link, data);
+    return () => { link.remove(); data.remove(); };
+  }, []);
+
+  const Cta = ({ label = 'Agendar pelo WhatsApp', variant = '' }: { label?: string; variant?: string }) =>
+    wa ? (
+      <a className={'btn ' + variant} href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden />{label}</a>
+    ) : (
+      <button className={'btn ' + variant} onClick={() => modal.current?.showModal()}><Phone size={18} aria-hidden />Ver telefones</button>
+    );
+
+  return (
+    <>
+      <a className="skip" href="#conteudo">Pular para o conteúdo</a>
+      <header className={scrolled ? 'is-scrolled' : ''}>
+        <div className="wrap bar">
+          <a href="#inicio" className="brand" aria-label="Início">
+            <img src={c.logo} alt="" width="44" height="44" />
+            <span><strong>{c.name}</strong><small>{c.profession}</small></span>
+          </a>
+          <nav id="nav" className={menu ? 'open' : ''} aria-label="Navegação principal" onKeyDown={(e) => e.key === 'Escape' && setMenu(false)}>
+            {links.map(([l, id]) => <a key={id} href={'#' + id} onClick={() => setMenu(false)}>{l}</a>)}
+            <span className="nav-cta"><Cta label="Agendar" /></span>
+          </nav>
+          <button className="menu" aria-label={menu ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
+        </div>
+      </header>
+
+      <main id="conteudo">
+        <section className="hero" id="inicio">
+          <div className="wrap hero-grid">
+            <div className="hero-copy">
+              <p className="kicker">Odontologia em Aracati, Ceará</p>
+              <h1>Cuidado odontológico com atenção a cada detalhe.</h1>
+              <p className="lead">Consultório da Dra. Maria Marta Andrade, cirurgiã-dentista. Avaliação individual, explicação clara de cada etapa e um atendimento sem pressa.</p>
+              <div className="actions">
+                <Cta variant="primary" />
+                <a className="btn ghost" href={'tel:' + c.phone}><Phone size={18} aria-hidden />Ligar para o consultório</a>
+              </div>
+              <dl className="facts">
+                <div><dt><Clock size={16} aria-hidden />Atendimento</dt><dd>{c.days}</dd></div>
+                <div><dt><MapPin size={16} aria-hidden />Endereço</dt><dd>{c.address}<br />{c.city}</dd></div>
+              </dl>
+            </div>
+            <figure className="arch" aria-hidden="true">
+              <div className="arch-shape">
+                <img src={c.logo} alt="" />
+              </div>
+              <span className="arch-line" />
+            </figure>
+          </div>
+        </section>
+
+        <section className="section" id="tratamentos">
+          <div className="wrap">
+            <div className="head">
+              <h2>Tratamentos</h2>
+              <p>Cada indicação é feita depois de uma avaliação individual. Toque em um tratamento para perguntar sobre ele pelo WhatsApp.</p>
+            </div>
+            <ul className="treatments">
+              {treatments.map(([title, desc]) => (
+                <li key={title}>
+                  <a href={waLink('Olá! Gostaria de informações sobre ' + title.toLowerCase() + '.') || '#localizacao'} target={wa ? '_blank' : undefined} rel="noopener noreferrer">
+                    <h3>{title}</h3>
+                    <p>{desc}</p>
+                    <span className="ask">Perguntar sobre este tratamento <ArrowUpRight size={16} aria-hidden /></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="section tinted" id="atendimento">
+          <div className="wrap">
+            <div className="head">
+              <h2>Como é o atendimento</h2>
+              <p>Do primeiro contato ao início do tratamento, você sabe o que vai acontecer em cada passo.</p>
+            </div>
+            <ol className="steps">
+              {steps.map(([t, d], i) => (
+                <li key={t}><span className="step-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="section" id="consultorio">
+          <div className="wrap about">
+            <div className="statement">
+              <p>A saúde bucal faz parte do seu bem-estar. Por isso, cada atendimento começa ouvindo você.</p>
+              <div className="statement-sign"><strong>{c.name}</strong><span>{c.profession}{c.cro ? ', ' + c.cro : ''}</span></div>
+            </div>
+            <div className="about-copy">
+              <h2>O consultório</h2>
+              <p>No consultório da Dra. Maria Marta Andrade, o cuidado começa pela escuta: entender suas necessidades, suas dúvidas e o que você espera do tratamento.</p>
+              <p>A partir daí, cada etapa é explicada com clareza, para que você decida com tranquilidade e se sinta seguro durante todo o atendimento.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="section tinted" id="localizacao">
+          <div className="wrap location">
+            <div>
+              <h2>Localização e contato</h2>
+              <p className="addr">{c.address}<br />{c.city}</p>
+              <p className="hours"><Clock size={17} aria-hidden />{c.days}</p>
+              <Phones />
+              <div className="actions">
+                <Cta variant="primary" />
+                <a className="btn ghost" href={maps} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden />Como chegar</a>
+              </div>
+            </div>
+            <a className="place" href={maps} target="_blank" rel="noopener noreferrer" aria-label="Abrir o endereço no Google Maps">
+              <MapPin size={30} strokeWidth={1.2} aria-hidden />
+              <strong>Rua Rui Barbosa, 395</strong>
+              <span>Aterro, Aracati</span>
+              <em>Abrir no Google Maps <ArrowUpRight size={15} aria-hidden /></em>
+            </a>
+          </div>
+        </section>
+
+        <section className="section" id="duvidas">
+          <div className="wrap faq">
+            <h2>Dúvidas frequentes</h2>
+            <div>
+              {faq.map(([q, a]) => (
+                <details key={q}><summary>{q}<Plus size={18} aria-hidden /></summary><p>{a}</p></details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="closing">
+          <div className="wrap closing-inner">
+            <h2>Agende sua avaliação.</h2>
+            <p>Converse com o consultório e escolha o melhor dia para você.</p>
+            <Cta variant="light" />
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="wrap foot">
+          <div className="foot-brand"><img src={c.logo} alt="" width="56" height="56" /><div><strong>{c.name}</strong><span>{c.profession}</span>{c.cro && <span>{c.cro}</span>}</div></div>
+          <div><h3>Endereço</h3><p>{c.address}<br />{c.city}<br />{c.days}</p></div>
+          <div><h3>Telefones</h3><Phones /></div>
+        </div>
+        <div className="wrap foot-bottom"><span>© {new Date().getFullYear()} {c.businessName}</span><span>{c.developerCredit}</span></div>
+      </footer>
+
+      {wa && <a className="floating" href={wa} aria-label="Conversar pelo WhatsApp" target="_blank" rel="noopener noreferrer"><MessageCircle /></a>}
+
+      <dialog ref={modal} onClick={(e) => { if (e.target === modal.current) modal.current?.close(); }}>
+        <button className="dialog-close" aria-label="Fechar" onClick={() => modal.current?.close()}><X /></button>
+        <h2>Telefones do consultório</h2>
+        <Phones />
+      </dialog>
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
