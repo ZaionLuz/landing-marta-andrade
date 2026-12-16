@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowUpRight, Menu, X, MapPin, Phone, Clock, MessageCircle, Plus } from 'lucide-react';
+import { ArrowUpRight, Menu, X, MapPin, Phone, Clock, MessageCircle, Plus, ShieldPlus, Sparkles, Smile, Puzzle, Layers, Sun, Stethoscope, ClipboardList, type LucideIcon } from 'lucide-react';
+import '@fontsource/cormorant-garamond/latin-400.css';
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource-variable/inter/wght.css';
 import { clinic as c, treatments } from './clinic';
 import './style.css';
 
@@ -16,6 +19,9 @@ const links: [string, string][] = [
   ['Localização', 'localizacao'],
   ['Dúvidas', 'duvidas'],
 ];
+
+const treatmentIcons: LucideIcon[] = [ShieldPlus, Sparkles, Smile, Puzzle, Layers, Sun];
+const stepIcons: LucideIcon[] = [MessageCircle, Stethoscope, ClipboardList];
 
 const steps = [
   ['Entre em contato', 'Mande uma mensagem pelo WhatsApp ou ligue para o consultório e combine o melhor dia para a sua avaliação.'],
@@ -133,15 +139,20 @@ function App() {
               <p>Cada indicação é feita depois de uma avaliação individual. Toque em um tratamento para perguntar sobre ele pelo WhatsApp.</p>
             </div>
             <ul className="treatments">
-              {treatments.map(([title, desc]) => (
+              {treatments.map(([title, desc], i) => {
+                const Icon = treatmentIcons[i] ?? Sparkles;
+                return (
                 <li key={title}>
                   <a href={waLink('Olá! Gostaria de informações sobre ' + title.toLowerCase() + '.') || '#localizacao'} target={wa ? '_blank' : undefined} rel="noopener noreferrer">
-                    <h3>{title}</h3>
-                    <p>{desc}</p>
-                    <span className="ask">Perguntar sobre este tratamento <ArrowUpRight size={16} aria-hidden /></span>
+                    <span className="badge" aria-hidden><Icon size={22} strokeWidth={1.4} /></span>
+                    <span className="t-body">
+                      <h3>{title}</h3>
+                      <p>{desc}</p>
+                      <span className="ask">Perguntar sobre este tratamento <ArrowUpRight size={16} aria-hidden /></span>
+                    </span>
                   </a>
                 </li>
-              ))}
+              );})}
             </ul>
           </div>
         </section>
@@ -153,9 +164,11 @@ function App() {
               <p>Do primeiro contato ao início do tratamento, você sabe o que vai acontecer em cada passo.</p>
             </div>
             <ol className="steps">
-              {steps.map(([t, d], i) => (
-                <li key={t}><span className="step-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>
-              ))}
+              {steps.map(([t, d], i) => {
+                const Icon = stepIcons[i];
+                return (
+                <li key={t}><div className="step-top"><span className="badge" aria-hidden><Icon size={22} strokeWidth={1.4} /></span><span className="step-n">{i + 1}</span></div><h3>{t}</h3><p>{d}</p></li>
+              );})}
             </ol>
           </div>
         </section>
@@ -220,6 +233,7 @@ function App() {
           <div className="foot-brand"><img src={c.logo} alt="" width="56" height="56" /><div><strong>{c.name}</strong><span>{c.profession}</span>{c.cro && <span>{c.cro}</span>}</div></div>
           <div><h3>Endereço</h3><p>{c.address}<br />{c.city}<br />{c.days}</p></div>
           <div><h3>Telefones</h3><Phones /></div>
+          <nav className="foot-nav" aria-label="Rodapé"><h3>Navegue</h3>{links.map(([l, id]) => <a key={id} href={'#' + id}>{l}</a>)}</nav>
         </div>
         <div className="wrap foot-bottom"><span>© {new Date().getFullYear()} {c.businessName}</span><span>{c.developerCredit}</span></div>
       </footer>
