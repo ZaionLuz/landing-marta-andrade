@@ -11,7 +11,9 @@ Site institucional do consultório odontológico da **Dra. Maria Marta Andrade**
 - Perguntas frequentes
 - Endereço com rota pelo Google Maps, carregado só quando o visitante pede
 - Contato direto por WhatsApp
-- Identidade visual em vinho e champagne, derivada da logo da clínica
+- Identidade visual derivada da logo da clínica: vinho, rosa e dourado, com as mesmas fitas na abertura, no cartão do consultório e na chamada final
+- Um desenho em linha dourada para cada tratamento
+- Movimento que roda uma vez e fica desligado para quem prefere menos movimento
 
 ## Tecnologias
 

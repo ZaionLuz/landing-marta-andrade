@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowUpRight, Menu, X, MapPin, Phone, Clock, MessageCircle, Plus, ShieldPlus, Sparkles, Smile, Puzzle, Layers, Sun, Stethoscope, ClipboardList, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, Menu, X, MapPin, Phone, Clock, MessageCircle, Plus } from 'lucide-react';
 import '@fontsource/cormorant-garamond/latin-400.css';
 import '@fontsource/cormorant-garamond/latin-500.css';
 import '@fontsource-variable/inter/wght.css';
 import { clinic as c, treatments } from './clinic';
+import { useOnScreen, useSeen } from './motion';
+import { CardRibbons, ClosingRibbons, HeroRibbons, RibbonColors, StepsLine } from './Ribbons';
+import { Tooth } from './Teeth';
 import './style.css';
 
 const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.mapsAddress);
@@ -19,9 +22,6 @@ const links: [string, string][] = [
   ['Localização', 'localizacao'],
   ['Dúvidas', 'duvidas'],
 ];
-
-const treatmentIcons: LucideIcon[] = [ShieldPlus, Sparkles, Smile, Puzzle, Layers, Sun];
-const stepIcons: LucideIcon[] = [MessageCircle, Stethoscope, ClipboardList];
 
 const steps = [
   ['Entre em contato', 'Mande uma mensagem pelo WhatsApp ou ligue para o consultório e combine o melhor dia para a sua avaliação.'],
@@ -46,25 +46,34 @@ function Phones() {
   );
 }
 
+function Treatment({ title, desc, index }: { title: string; desc: string; index: number }) {
+  return (
+    <li {...useSeen<HTMLLIElement>()}>
+      <a href={waLink('Olá! Gostaria de informações sobre ' + title.toLowerCase() + '.') || '#localizacao'} target={wa ? '_blank' : undefined} rel="noopener noreferrer">
+        <span className="niche"><Tooth index={index} /></span>
+        <span className="t-body">
+          <h3>{title}</h3>
+          <p>{desc}</p>
+          <span className="ask">Perguntar sobre este <span>tratamento <ArrowUpRight size={16} aria-hidden /></span></span>
+        </span>
+      </a>
+    </li>
+  );
+}
+
 function App() {
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
+  const [heroActions, heroActionsVisible] = useOnScreen<HTMLDivElement>(true);
+  const stepsSeen = useSeen<HTMLDivElement>();
+  const placeSeen = useSeen<HTMLAnchorElement>();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (!c.logo) return;
-    const icon = document.createElement('link');
-    icon.rel = 'icon';
-    icon.href = c.logo;
-    document.head.append(icon);
-    return () => icon.remove();
   }, []);
 
   useEffect(() => {
@@ -93,10 +102,11 @@ function App() {
   return (
     <>
       <a className="skip" href="#conteudo">Pular para o conteúdo</a>
-      <header className={scrolled ? 'is-scrolled' : ''}>
+      <RibbonColors />
+      <header className={scrolled || menu ? 'is-solid' : ''}>
         <div className="wrap bar">
           <a href="#inicio" className="brand" aria-label="Início">
-            <img src={c.logo} alt="" width="44" height="44" />
+            <img src={c.logoSmall} alt="" width="44" height="44" />
             <span><strong>{c.name}</strong><small>{c.profession}</small></span>
           </a>
           <nav id="nav" className={menu ? 'open' : ''} aria-label="Navegação principal" onKeyDown={(e) => e.key === 'Escape' && setMenu(false)}>
@@ -114,8 +124,8 @@ function App() {
               <p className="kicker">Odontologia em Aracati, Ceará</p>
               <h1>Cuidado odontológico com atenção a cada detalhe.</h1>
               <p className="lead">Consultório da Dra. Maria Marta Andrade, cirurgiã-dentista. Avaliação individual, explicação clara de cada etapa e um atendimento sem pressa.</p>
-              <div className="actions">
-                <Cta variant="primary" />
+              <div className="actions" ref={heroActions}>
+                <Cta variant="gold" />
                 <a className="btn ghost" href={'tel:' + c.phone}><Phone size={18} aria-hidden />Ligar para o consultório</a>
               </div>
               <dl className="facts">
@@ -123,13 +133,9 @@ function App() {
                 <div><dt><MapPin size={16} aria-hidden />Endereço</dt><dd>{c.address}<br />{c.city}</dd></div>
               </dl>
             </div>
-            <figure className="arch" aria-hidden="true">
-              <div className="arch-shape">
-                <img src={c.logo} alt="" />
-              </div>
-              <span className="arch-line" />
-            </figure>
+            <div className="medal"><img src={c.logo} alt="Logo do consultório: as iniciais M e A com um dente" width="420" height="420" fetchPriority="high" /></div>
           </div>
+          <HeroRibbons />
         </section>
 
         <section className="section" id="tratamentos">
@@ -139,20 +145,7 @@ function App() {
               <p>Cada indicação é feita depois de uma avaliação individual. Toque em um tratamento para perguntar sobre ele pelo WhatsApp.</p>
             </div>
             <ul className="treatments">
-              {treatments.map(([title, desc], i) => {
-                const Icon = treatmentIcons[i] ?? Sparkles;
-                return (
-                <li key={title}>
-                  <a href={waLink('Olá! Gostaria de informações sobre ' + title.toLowerCase() + '.') || '#localizacao'} target={wa ? '_blank' : undefined} rel="noopener noreferrer">
-                    <span className="badge" aria-hidden><Icon size={22} strokeWidth={1.4} /></span>
-                    <span className="t-body">
-                      <h3>{title}</h3>
-                      <p>{desc}</p>
-                      <span className="ask">Perguntar sobre este tratamento <ArrowUpRight size={16} aria-hidden /></span>
-                    </span>
-                  </a>
-                </li>
-              );})}
+              {treatments.map(([title, desc], i) => <Treatment key={title} title={title} desc={desc} index={i} />)}
             </ul>
           </div>
         </section>
@@ -163,19 +156,19 @@ function App() {
               <h2>Como é o atendimento</h2>
               <p>Do primeiro contato ao início do tratamento, você sabe o que vai acontecer em cada passo.</p>
             </div>
-            <ol className="steps">
-              {steps.map(([t, d], i) => {
-                const Icon = stepIcons[i];
-                return (
-                <li key={t}><div className="step-top"><span className="badge" aria-hidden><Icon size={22} strokeWidth={1.4} /></span><span className="step-n">{i + 1}</span></div><h3>{t}</h3><p>{d}</p></li>
-              );})}
-            </ol>
+            <div className="steps-wrap" {...stepsSeen}>
+              <StepsLine />
+              <ol className="steps">
+                {steps.map(([t, d], i) => <li key={t}><span className="step-n" aria-hidden="true">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>)}
+              </ol>
+            </div>
           </div>
         </section>
 
         <section className="section" id="consultorio">
           <div className="wrap about">
             <div className="statement">
+              <CardRibbons />
               <p>A saúde bucal faz parte do seu bem-estar. Por isso, cada atendimento começa ouvindo você.</p>
               <div className="statement-sign"><strong>{c.name}</strong><span>{c.profession}{c.cro ? ', ' + c.cro : ''}</span></div>
             </div>
@@ -199,8 +192,8 @@ function App() {
                 <a className="btn ghost" href={maps} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden />Como chegar</a>
               </div>
             </div>
-            <a className="place" href={maps} target="_blank" rel="noopener noreferrer" aria-label="Abrir o endereço no Google Maps">
-              <MapPin size={30} strokeWidth={1.2} aria-hidden />
+            <a className="place" {...placeSeen} href={maps} target="_blank" rel="noopener noreferrer" aria-label="Abrir o endereço no Google Maps">
+              <span className="pin"><MapPin size={30} strokeWidth={1.2} aria-hidden /></span>
               <strong>Rua Rui Barbosa, 395</strong>
               <span>Aterro, Aracati</span>
               <em>Abrir no Google Maps <ArrowUpRight size={15} aria-hidden /></em>
@@ -220,17 +213,18 @@ function App() {
         </section>
 
         <section className="closing">
+          <ClosingRibbons />
           <div className="wrap closing-inner">
             <h2>Agende sua avaliação.</h2>
             <p>Converse com o consultório e escolha o melhor dia para você.</p>
-            <Cta variant="light" />
+            <Cta variant="gold" />
           </div>
         </section>
       </main>
 
       <footer className="site-footer">
         <div className="wrap foot">
-          <div className="foot-brand"><img src={c.logo} alt="" width="56" height="56" /><div><strong>{c.name}</strong><span>{c.profession}</span>{c.cro && <span>{c.cro}</span>}</div></div>
+          <div className="foot-brand"><img src={c.logoSmall} alt="" width="56" height="56" /><div><strong>{c.name}</strong><span>{c.profession}</span>{c.cro && <span>{c.cro}</span>}</div></div>
           <div><h3>Endereço</h3><p>{c.address}<br />{c.city}<br />{c.days}</p></div>
           <div><h3>Telefones</h3><Phones /></div>
           <nav className="foot-nav" aria-label="Rodapé"><h3>Navegue</h3>{links.map(([l, id]) => <a key={id} href={'#' + id}>{l}</a>)}</nav>
@@ -238,7 +232,7 @@ function App() {
         <div className="wrap foot-bottom"><span>© {new Date().getFullYear()} {c.businessName}</span><span>{c.developerCredit}</span></div>
       </footer>
 
-      {wa && <a className="floating" href={wa} aria-label="Conversar pelo WhatsApp" target="_blank" rel="noopener noreferrer"><MessageCircle /></a>}
+      {wa && <a className={'floating' + (heroActionsVisible ? ' is-hidden' : '')} href={wa} aria-label="Conversar pelo WhatsApp" target="_blank" rel="noopener noreferrer"><MessageCircle /></a>}
 
       <dialog ref={modal} onClick={(e) => { if (e.target === modal.current) modal.current?.close(); }}>
         <button className="dialog-close" aria-label="Fechar" onClick={() => modal.current?.close()}><X /></button>
